@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6c4cff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔁</text></svg>">
+<title>Takaslass — Elindekini değerlendir</title>
+<style>
+:root{--purple:#6c4cff;--pink:#ff5ca8;--yellow:#ffd65a;--ink:#24213a;--muted:#716d85;--bg:#f7f5ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#6c4cff,#a34cff 58%,#ff65a8);color:white;padding:22px 18px 28px;border-radius:0 0 28px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:920px;margin:auto}
+.logo{font-weight:900;font-size:23px;letter-spacing:-.7px}.pill{background:#ffffff25;border:1px solid #ffffff55;padding:7px 11px;border-radius:30px;font-size:12px}
+.hero{max-width:920px;margin:24px auto 0}.hero h1{font-size:clamp(29px,7vw,45px);line-height:1.05;margin:0 0 10px;max-width:560px}.hero p{margin:0;color:#f1eaff;font-size:15px}
+.wrap{max-width:920px;margin:20px auto;padding:0 15px}.searchrow{display:flex;gap:9px;margin-top:-2px}
+input,select{font:inherit;border:1px solid #e5e0f5;border-radius:14px;padding:13px;background:white;min-width:0;width:100%;outline:none}
+button{font:inherit;border:0;border-radius:14px;padding:12px 16px;font-weight:750;cursor:pointer}
+.primary{background:var(--yellow);color:#382b00;white-space:nowrap}.add{background:var(--purple);color:white}
+h2{font-size:20px;margin:23px 0 12px}.categories{display:flex;gap:8px;overflow:auto;padding-bottom:5px}
+.cat{background:white;border:1px solid #ece8fa;border-radius:30px;padding:9px 13px;white-space:nowrap;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border:1px solid #eeeaf8;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px #30205a0a}
+.photo{height:120px;display:grid;place-items:center;font-size:55px;background:linear-gradient(135deg,#eeeaff,#ffe7f2)}
+.info{padding:12px}.info h3{font-size:15px;margin:0 0 5px}.meta{font-size:12px;color:var(--muted);margin-bottom:10px}.want{font-size:12px;background:#f3efff;color:#5940c8;border-radius:9px;padding:7px 9px}
+.card button{margin-top:10px;width:100%;background:#fff0a9;color:#5a4700;padding:9px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 2px}
+.modal{display:none;position:fixed;inset:0;background:#17122b99;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
+.modal.open{display:flex}.panel{background:white;border-radius:22px 22px 18px 18px;padding:18px;width:min(100%,500px);max-height:90vh;overflow:auto}
+.panel h2{margin:0 0 14px}.field{margin:10px 0}.field label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+.actions{display:flex;gap:8px;margin-top:15px}.actions button{flex:1}.secondary{background:#f0edf8;color:#4b4562}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#26213b;color:white;padding:11px 16px;border-radius:30px;font-size:13px;display:none;z-index:9}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:150px}.modal{align-items:center}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="logo">🔁 Takaslass</div><span class="pill">ÜCRETSİZ DEMO</span></div>
+ <div class="hero"><h1>İhtiyacın olanı takasla! 🎉</h1><p>Elindekini paylaş, aradığını bul. Bu denemede para yok, sadece takas var.</p></div>
+</header>
+<main class="wrap">
+ <div class="searchrow"><input id="search" placeholder="Ürün ara…"><button class="primary" onclick="filterItems()">Ara</button></div>
+ <h2>Kategoriler</h2>
+ <div class="categories">
+  <button class="cat" onclick="category('Hepsi')">✨ Hepsi</button><button class="cat" onclick="category('Elektronik')">📱 Elektronik</button><button class="cat" onclick="category('Oyun')">🎮 Oyun</button><button class="cat" onclick="category('Giyim')">👟 Giyim</button><button class="cat" onclick="category('Kitap')">📚 Kitap</button>
+ </div>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Takastaki ürünler</h2><button class="add" onclick="openModal()">＋ Ürün ekle</button></div>
+ <div class="grid" id="grid"></div>
+ <p class="note">Bu yalnızca örnek arayüzdür. Eklediğin ürünler bu tarayıcıda geçici olarak görünür; henüz gerçek hesap, mesajlaşma, çevrimiçi kayıt veya gerçek takas sistemi yoktur. Gerçek sürümde kullanıcı güvenliği, ilan denetimi ve güvenli teslimat kuralları eklenmelidir. Kişisel adres, telefon veya şifre paylaşma.</p>
+</main>
+<div class="modal" id="modal"><div class="panel">
+ <h2>✨ Takasa ürün ekle</h2>
+ <div class="field"><label>Ürün adı</label><input id="pname" placeholder="Örn. Kablosuz kulaklık"></div>
+ <div class="field"><label>Kategori</label><select id="pcat"><option>Elektronik</option><option>Oyun</option><option>Giyim</option><option>Kitap</option><option>Diğer</option></select></div>
+ <div class="field"><label>Ürün durumunu kısaca anlat</label><input id="pdesc" placeholder="Örn. Çalışır durumda, az kullanıldı"></div>
+ <div class="field"><label>Ne ile takas etmek istersin?</label><input id="pwant" placeholder="Örn. Kitap veya masa oyunu"></div>
+ <div class="actions"><button class="secondary" onclick="closeModal()">Vazgeç</button><button class="add" onclick="addItem()">Listeye ekle</button></div>
+ <p class="note">Demo olduğu için fotoğraf ve iletişim bilgisi istemiyoruz.</p>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+let items=[
+ {name:"Kablosuz kulaklık",cat:"Elektronik",desc:"Çalışır durumda",want:"Kitap veya masa oyunu",emoji:"🎧"},
+ {name:"Kaykay",cat:"Oyun",desc:"Kullanıma hazır",want:"Spor ekipmanı",emoji:"🛹"},
+ {name:"Roman seti",cat:"Kitap",desc:"3 kitap, iyi durumda",want:"Kulaklık veya puzzle",emoji:"📚"},
+ {name:"Spor ayakkabı",cat:"Giyim",desc:"Temiz ve az kullanılmış",want:"Sırt çantası",emoji:"👟"}
+];
+let active="Hepsi";
+function render(){let q=document.getElementById('search').value.toLocaleLowerCase('tr');let list=items.filter(x=>(active==="Hepsi"||x.cat===active)&&(x.name+" "+x.desc+" "+x.want).toLocaleLowerCase('tr').includes(q));document.getElementById('grid').innerHTML=list.map(x=>`<article class="card"><div class="photo">${x.emoji||"🎁"}</div><div class="info"><h3>${escapeHtml(x.name)}</h3><div class="meta">${escapeHtml(x.cat)} · ${escapeHtml(x.desc)}</div><div class="want">🔎 İstediği: ${escapeHtml(x.want)}</div><button onclick="toast('Bu özellik gerçek sürümde takas teklifi gönderecek.')">Takas teklif et</button></div></article>`).join('')||'<p>Bu aramada ürün bulunamadı.</p>'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function category(c){active=c;render()}
+function filterItems(){render()}
+function openModal(){document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function addItem(){let name=document.getElementById('pname').value.trim(),want=document.getElementById('pwant').value.trim();if(!name||!want){toast('Ürün adını ve takas isteğini doldur.');return}let cat=document.getElementById('pcat').value,desc=document.getElementById('pdesc').value.trim()||'Durumu belirtilmedi';let emojis={Elektronik:'📱',Oyun:'🎮',Giyim:'👕',Kitap:'📚',Diğer:'🎁'};items.unshift({name,cat,desc,want,emoji:emojis[cat]});['pname','pdesc','pwant'].forEach(id=>document.getElementById(id).value='');closeModal();active='Hepsi';render();toast('Ürün demo listesine eklendi!')}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
+render();
+</script>
+</body></html>
